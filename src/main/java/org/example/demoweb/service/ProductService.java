@@ -26,12 +26,14 @@ public class ProductService {
     }
 
     public ProductResponse getProductById(Long id) {
+
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
         return toResponse(product);
     }
 
     public List<ProductResponse> searchProducts(String name) {
+
         return productRepository.findByNameContainingIgnoreCase(name)
                 .stream()
                 .map(this::toResponse)
