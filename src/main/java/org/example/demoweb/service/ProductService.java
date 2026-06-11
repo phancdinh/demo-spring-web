@@ -1,6 +1,7 @@
 package org.example.demoweb.service;
 
 import lombok.RequiredArgsConstructor;
+import org.example.demoweb.entity.Category;
 import org.example.demoweb.entity.Product;
 import org.example.demoweb.model.ProductRequest;
 import org.example.demoweb.model.ProductResponse;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final CategoryService categoryService;
 
     public List<ProductResponse> getAllProducts() {
         return productRepository.findAll()
@@ -37,11 +39,15 @@ public class ProductService {
     }
 
     public ProductResponse createProduct(ProductRequest request) {
+        Category category = request.getCategoryId() != null
+                ? categoryService.findById(request.getCategoryId())
+                : null;
         Product product = Product.builder()
                 .name(request.getName())
                 .description(request.getDescription())
                 .price(request.getPrice())
                 .stock(request.getStock())
+                .category(category)
                 .build();
         return toResponse(productRepository.save(product));
     }
@@ -50,10 +56,15 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
 
+        Category category = request.getCategoryId() != null
+                ? categoryService.findById(request.getCategoryId())
+                : null;
+
         product.setName(request.getName());
         product.setDescription(request.getDescription());
         product.setPrice(request.getPrice());
         product.setStock(request.getStock());
+        product.setCategory(category);
 
         return toResponse(productRepository.save(product));
     }
@@ -72,9 +83,10 @@ public class ProductService {
                 .description(product.getDescription())
                 .price(product.getPrice())
                 .stock(product.getStock())
+                .categoryId(product.getCategory() != null ? product.getCategory().getId() : null)
+                .categoryName(product.getCategory() != null ? product.getCategory().getName() : null)
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt())
                 .build();
     }
 }
-
